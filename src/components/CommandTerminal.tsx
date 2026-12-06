@@ -9,6 +9,7 @@ interface CommandTerminalProps {
   portfolio: PortfolioState;
   onClose: () => void;
   onRunProject: (project: ProjectItem) => void;
+  onOpenAdmin: () => void;
   onToggleSound: () => void;
   onKeySound?: () => void;
 }
@@ -37,6 +38,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
   portfolio,
   onClose,
   onRunProject,
+  onOpenAdmin,
   onToggleSound,
   onKeySound,
 }) => {
@@ -88,6 +90,17 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
 
     if (lower === 'clear' || lower === 'cls') {
       setEntries([]);
+      return;
+    }
+
+    if (lower === 'admin') {
+      appendEntry({
+        command: cmd,
+        accent: true,
+        lines: ['Opening secured console...'],
+      });
+      onClose();
+      onOpenAdmin();
       return;
     }
 

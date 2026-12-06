@@ -181,6 +181,17 @@ export default function App() {
   };
 
   // Sync /admin URL path smoothly
+  const openAdminPanel = React.useCallback(() => {
+    setAdminOpen(true);
+    try {
+      if (window.location.pathname.replace(/\/+$/, '') !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      }
+    } catch {
+      // Ignore history restriction in embedded frames
+    }
+  }, []);
+
   const closeAdminPanel = React.useCallback(() => {
     setAdminOpen(false);
     try {
@@ -893,6 +904,7 @@ export default function App() {
         portfolio={portfolio}
         onClose={() => setTerminalOpen(false)}
         onRunProject={(project) => handleInspectProject(project, true)}
+        onOpenAdmin={openAdminPanel}
         onToggleSound={() => void handleToggleSound()}
         onKeySound={() => soundEnabled && audioRef.current?.playKeyTick()}
       />
