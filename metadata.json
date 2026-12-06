@@ -1,0 +1,8 @@
+{
+  "name": "Bibek Harijan — 3D Engineering Portfolio",
+  "description": "Interactive 3D spatial portfolio of Bibek Harijan, first-year B.E. CSE student at BMSIT&M Bengaluru building computer vision, AI, and full-stack TypeScript systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

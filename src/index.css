@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --font-display: "Outfit", system-ui, sans-serif;
+    --font-body: "Manrope", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #04060a;
+    color: #f1f5f9;
+    font-family: var(--font-body);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: #04060a;
+    color: #f1f5f9;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Machined platinum CTA button with sweeping metallic sheen & expanding corner reticles */
+.platinum-cta {
+  position: relative;
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 48%, #e2e8f0 100%);
+  color: #04060a;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.platinum-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.85) 48%,
+    transparent 75%
+  );
+  transform: translateX(-125%);
+  transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.platinum-cta:hover::after {
+  transform: translateX(125%);
+}
+
+.platinum-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(226, 232, 240, 0.18);
+}
+
+.platinum-cta:active {
+  transform: translateY(0);
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-color: rgba(241, 245, 249, 0.72);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .reticle-corner-tl {
+  transform: translate(-5px, -5px);
+  border-color: #ffffff;
+}
+.group:hover .reticle-corner-tr {
+  transform: translate(5px, -5px);
+  border-color: #ffffff;
+}
+.group:hover .reticle-corner-bl {
+  transform: translate(-5px, 5px);
+  border-color: #ffffff;
+}
+.group:hover .reticle-corner-br {
+  transform: translate(5px, 5px);
+  border-color: #ffffff;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite reverse;
+}
+
+.marquee-track:hover,
+.marquee-track-reverse:hover {
+  animation-play-state: paused;
+}
+
+@keyframes eq-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-wave 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .platinum-cta::after,
+  .reticle-corner,
+  .marquee-track,
+  .marquee-track-reverse,
+  .eq-bar {
+    transition: none;
+    animation: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #04060a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
