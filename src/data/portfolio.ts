@@ -1,6 +1,6 @@
 export type SectionId = 'home' | 'overview' | 'projects' | 'skills' | 'about' | 'contact';
 
-export type ProjectCategory = 'all' | 'vision' | 'web';
+export type ProjectCategory = 'all' | 'featured' | 'vision' | 'web';
 
 export interface DynamicDemoSpec {
   modeLabel: string;
@@ -31,6 +31,7 @@ export interface ProjectItem {
   repoUrl: string;
   liveUrl?: string;
   highlights: string[];
+  featured?: boolean;
   autoSynced?: boolean;
   demoSpec?: DynamicDemoSpec;
 }
@@ -173,6 +174,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Python', 'PyTorch', 'Grad-CAM', 'Streamlit', 'Docker'],
     year: '2026',
     repoUrl: 'https://github.com/erbibekharijan/AstraVision',
+    featured: true,
     highlights: [
       'Five-class defence imagery classifier tuned for CPU inference',
       'Grad-CAM visual attribution & low-confidence uncertainty alerts',
@@ -191,6 +193,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Python', 'YOLOv8', 'OpenCV', 'Supabase', 'JavaScript'],
     year: '2026',
     repoUrl: 'https://github.com/erbibekharijan/ParkingSystem',
+    featured: true,
     highlights: [
       'YOLOv8m multi-slot occupancy pipeline with interactive polygon marking',
       'Live plate detection synced directly to Supabase slot tables',
@@ -209,6 +212,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['TypeScript', 'React', 'Face-API', 'Recharts', 'Tailwind CSS'],
     year: '2026',
     repoUrl: 'https://github.com/erbibekharijan/mentalist',
+    featured: true,
     highlights: [
       'Zero-cloud 68-point facial geometry extraction in the browser',
       'Interactive 8-second Train, Test, and Calibration measurement loop',
@@ -228,6 +232,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2026',
     repoUrl: 'https://github.com/erbibekharijan/MentionDot',
     liveUrl: 'https://mention-dot.vercel.app',
+    featured: true,
     highlights: [
       'Deterministic explainable rules running entirely client-side',
       'Separates urgent action items, deadlines, and agreed decisions',
@@ -247,6 +252,7 @@ export const PROJECTS: ProjectItem[] = [
     year: '2026',
     repoUrl: 'https://github.com/erbibekharijan/stake',
     liveUrl: 'https://stake-dun-six.vercel.app',
+    featured: true,
     highlights: [
       'Full-stack Express & Supabase real-time table state management',
       'Instant fest chip provisioning and multi-table seat tracking',

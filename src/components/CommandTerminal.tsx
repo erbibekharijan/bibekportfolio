@@ -9,7 +9,6 @@ interface CommandTerminalProps {
   portfolio: PortfolioState;
   onClose: () => void;
   onRunProject: (project: ProjectItem) => void;
-  onOpenAdmin: () => void;
   onToggleSound: () => void;
   onKeySound?: () => void;
 }
@@ -30,7 +29,6 @@ const QUICK_COMMANDS = [
   'events',
   'sound',
   'hire',
-  'admin',
 ];
 
 export const CommandTerminal: React.FC<CommandTerminalProps> = ({
@@ -39,7 +37,6 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
   portfolio,
   onClose,
   onRunProject,
-  onOpenAdmin,
   onToggleSound,
   onKeySound,
 }) => {
@@ -51,7 +48,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
       id: 1,
       lines: [
         'Bibek Harijan Interactive Portfolio Shell',
-        'Type "help" or tap any quick command below to inspect codebases, run live visuals, or manage portfolio updates.',
+        'Type "help" or tap any quick command below to inspect codebases and run live visuals.',
       ],
     },
   ]);
@@ -94,30 +91,18 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
       return;
     }
 
-    if (lower === 'admin') {
-      appendEntry({
-        command: cmd,
-        accent: true,
-        lines: ['Opening secured Portfolio Admin console...'],
-      });
-      onClose();
-      onOpenAdmin();
-      return;
-    }
-
     if (lower === 'help') {
       appendEntry({
         command: cmd,
         lines: [
           'Available commands:',
           '  whoami             Identity, college & engineering focus',
-          `  projects           List all ${projects.length} synced repositories`,
+          `  projects           List all ${projects.length} repositories`,
           '  run <name>         Launch interactive visual for any repository',
           '  skills             Core languages, AI/CV & full-stack tooling',
           '  events             Hackathons & technical challenges',
           '  sound              Toggle Web Audio synthesizer',
           '  hire               Copy email & show direct recruiter links',
-          '  admin              Open secured GitHub Sync & Admin console',
           '  clear              Clear terminal output',
         ],
       });
@@ -167,7 +152,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
         appendEntry({
           command: cmd,
           lines: [
-            `Project "${target}" not found. Try: ${projects.map((p) => p.id).join(', ')}.`,
+            `Project "${target}" not found. Try: ${projects.slice(0, 8).map((p) => p.id).join(', ')}.`,
           ],
         });
       }
@@ -250,19 +235,21 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-[#05080F] border border-white/25 text-[#F1F5F9] shadow-2xl"
+            className="w-full max-w-2xl max-h-[90dvh] flex flex-col bg-[#05080F] border border-white/25 text-[#F1F5F9] shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-white/15">
-              <div className="flex items-center gap-2.5 text-xs font-mono-tabular">
-                <Terminal className="w-4 h-4 text-[#EF4444]" />
-                <span className="text-[#F1F5F9] font-medium">Bibek Harijan · Interactive Shell</span>
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/15 shrink-0">
+              <div className="flex items-center gap-2.5 text-xs font-mono-tabular min-w-0">
+                <Terminal className="w-4 h-4 text-[#EF4444] shrink-0" />
+                <span className="text-[#F1F5F9] font-medium truncate">
+                  Bibek Harijan · Interactive Shell
+                </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close developer shell"
-                className="p-1.5 text-[#94A3B8] hover:text-white cursor-pointer"
+                className="p-1.5 text-[#94A3B8] hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -271,18 +258,18 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
             {/* Output History */}
             <div
               ref={scrollRef}
-              className="h-64 sm:h-72 overflow-y-auto p-4 sm:p-5 space-y-4 font-mono-tabular text-xs leading-relaxed bg-[#04060A]"
+              className="flex-1 min-h-[180px] max-h-72 overflow-y-auto p-4 sm:p-5 space-y-4 font-mono-tabular text-xs leading-relaxed bg-[#04060A]"
             >
               {entries.map((entry) => (
-                <div key={entry.id} className="space-y-1">
+                <div key={entry.id} className="space-y-1 min-w-0">
                   {entry.command && (
-                    <div className="text-[#CBD5E1]">
+                    <div className="text-[#CBD5E1] break-words">
                       <span className="text-[#EF4444]">bibek@bmsit:~$</span> {entry.command}
                     </div>
                   )}
                   <div className={entry.accent ? 'text-[#F1F5F9]' : 'text-[#94A3B8]'}>
                     {entry.lines.map((line, i) => (
-                      <div key={i} className="whitespace-pre-wrap">
+                      <div key={i} className="whitespace-pre-wrap break-words">
                         {line}
                       </div>
                     ))}
@@ -305,7 +292,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
             </div>
 
             {/* Quick Tap Commands */}
-            <div className="px-4 sm:px-5 py-2.5 border-t border-white/10 bg-[#070B12] flex flex-wrap gap-1.5">
+            <div className="px-4 sm:px-5 py-2.5 border-t border-white/10 bg-[#070B12] flex flex-wrap gap-1.5 shrink-0">
               {QUICK_COMMANDS.map((q) => (
                 <button
                   key={q}
@@ -324,10 +311,13 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
             {/* Command Input */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 px-4 sm:px-5 py-3 border-t border-white/15 bg-[#05080F]"
+              className="flex items-center gap-2 px-4 sm:px-5 py-3 border-t border-white/15 bg-[#05080F] shrink-0"
             >
-              <span className="font-mono-tabular text-xs text-[#EF4444] shrink-0">
+              <span className="font-mono-tabular text-xs text-[#EF4444] shrink-0 hidden sm:inline">
                 bibek@bmsit:~$
+              </span>
+              <span className="font-mono-tabular text-xs text-[#EF4444] shrink-0 sm:hidden">
+                ~$
               </span>
               <input
                 ref={inputRef}
@@ -337,9 +327,9 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
                   onKeySound?.();
                   setInput(e.target.value);
                 }}
-                placeholder='Type "help", "projects", "admin", or "run astravision"...'
+                placeholder='Type "help", "projects", or "run astravision"...'
                 aria-label="Terminal command input"
-                className="flex-1 bg-transparent text-xs font-mono-tabular text-[#F1F5F9] placeholder-[#64748B] focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-xs font-mono-tabular text-[#F1F5F9] placeholder-[#64748B] focus:outline-none"
               />
               <button
                 type="submit"

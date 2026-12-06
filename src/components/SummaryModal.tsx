@@ -40,14 +40,14 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, portfolio, onC
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/15">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 py-4 border-b border-white/15">
               <span className="font-mono-tabular text-xs text-[#F87171]">
                 Portfolio Overview · 15-Second Brief
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -67,52 +67,57 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, portfolio, onC
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
-              <div className="flex items-center gap-4">
+            <div className="p-5 sm:p-8 space-y-6">
+              <div className="flex items-center gap-4 min-w-0">
                 <img
                   src={profile.portraitImage}
                   alt={profile.name}
                   referrerPolicy="no-referrer"
                   className="w-16 h-16 object-cover border border-[#EF4444]/60 shrink-0"
                 />
-                <div>
+                <div className="min-w-0">
                   <h2
                     id="summary-modal-title"
-                    className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#EF4444]"
+                    className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#EF4444] break-words"
                   >
                     {profile.name}
                   </h2>
-                  <p className="mt-0.5 text-xs font-mono-tabular text-[#CBD5E1]">{profile.role}</p>
+                  <p className="mt-0.5 text-xs font-mono-tabular text-[#CBD5E1] break-words">{profile.role}</p>
                 </div>
               </div>
 
               <p className="text-sm leading-relaxed text-[#CBD5E1]">{profile.shortBio}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/15">
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs font-mono-tabular text-[#F87171] mb-2">
                     Recent Events &amp; Hackathons
                   </div>
                   <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
                     {latestFeed.slice(0, 6).map((e) => (
-                      <li key={e.id || e.index}>
+                      <li key={e.id || e.index} className="break-words">
                         <span className="text-[#F1F5F9] font-medium">{e.title}</span> — {e.tag}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs font-mono-tabular text-[#F87171] mb-2">
                     {projects.length} GitHub Repositories
                   </div>
                   <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
-                    {projects.map((p) => (
+                    {projects.slice(0, 6).map((p) => (
                       <li key={p.id}>
                         <span className="text-[#F1F5F9] font-medium">{p.title}</span> —{' '}
                         {p.stack.slice(0, 2).join(', ')}
                       </li>
                     ))}
+                    {projects.length > 6 && (
+                      <li className="text-[#94A3B8] font-mono-tabular pt-0.5">
+                        +{projects.length - 6} more repositories in catalog
+                      </li>
+                    )}
                   </ul>
                 </div>
               </div>

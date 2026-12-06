@@ -78,6 +78,7 @@
       ],
       "year": "2026",
       "repoUrl": "https://github.com/erbibekharijan/AstraVision",
+      "featured": true,
       "highlights": [
         "Five-class defence imagery classifier tuned for CPU inference",
         "Grad-CAM visual attribution & low-confidence uncertainty alerts"
@@ -101,6 +102,7 @@
       ],
       "year": "2026",
       "repoUrl": "https://github.com/erbibekharijan/ParkingSystem",
+      "featured": true,
       "highlights": [
         "YOLOv8m multi-slot occupancy pipeline with interactive polygon marking",
         "Live plate detection synced directly to Supabase slot tables"
@@ -124,6 +126,7 @@
       ],
       "year": "2026",
       "repoUrl": "https://github.com/erbibekharijan/mentalist",
+      "featured": true,
       "highlights": [
         "Zero-cloud 68-point facial geometry extraction in the browser",
         "Interactive 8-second Train, Test, and Calibration measurement loop"
@@ -148,6 +151,7 @@
       "year": "2026",
       "repoUrl": "https://github.com/erbibekharijan/MentionDot",
       "liveUrl": "https://mention-dot.vercel.app",
+      "featured": true,
       "highlights": [
         "Deterministic explainable rules running entirely client-side",
         "Separates urgent action items, deadlines, and agreed decisions"
@@ -172,6 +176,7 @@
       "year": "2026",
       "repoUrl": "https://github.com/erbibekharijan/stake",
       "liveUrl": "https://stake-dun-six.vercel.app",
+      "featured": true,
       "highlights": [
         "Full-stack Express & Supabase real-time table state management",
         "Instant fest chip provisioning and multi-table seat tracking"

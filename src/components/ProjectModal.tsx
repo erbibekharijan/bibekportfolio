@@ -52,25 +52,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
+            className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/15">
-              <div className="flex items-center gap-2.5 text-xs font-mono-tabular text-[#94A3B8]">
-                <span className="text-[#EF4444] font-medium">{project.index}</span>
-                <span aria-hidden="true">·</span>
-                <span>{project.category}</span>
-                <span aria-hidden="true">·</span>
-                <span>{project.year}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/15">
+              <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#94A3B8] min-w-0 flex-1">
+                <span className="text-[#EF4444] font-medium shrink-0">{project.index}</span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="truncate">{project.category}</span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="shrink-0">{project.year}</span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div className="flex items-center gap-1 p-0.5 border border-white/15 bg-[#05080F]">
                   <button
                     type="button"
                     onClick={() => setMode('visual')}
-                    className={`min-h-[34px] px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`min-h-[34px] px-2.5 sm:px-3 py-1 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       mode === 'visual'
                         ? 'bg-[#EF4444] text-white'
                         : 'text-[#94A3B8] hover:text-white'
@@ -81,7 +81,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setMode('overview')}
-                    className={`min-h-[34px] px-3 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`min-h-[34px] px-2.5 sm:px-3 py-1 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       mode === 'overview'
                         ? 'bg-[#E2E8F0] text-[#04060A]'
                         : 'text-[#94A3B8] hover:text-white'
@@ -95,7 +95,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close project details"
-                  className="p-2 text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+                  className="p-2 text-[#94A3B8] hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -109,14 +109,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
                   <ProjectVisualRunner project={project} />
                 </div>
               ) : (
-                <div className="relative aspect-video w-full overflow-hidden bg-[#0A101B]">
+                <div className="relative aspect-video w-full overflow-hidden bg-[#04060A]">
                   {!imgFailed ? (
                     <img
                       src={project.image}
                       alt={`${project.title} visual showcase`}
                       referrerPolicy="no-referrer"
                       onError={() => setImgFailed(true)}
-                      className="w-full h-full object-cover"
+                      className={`w-full h-full ${
+                        project.image.startsWith('/generated/') ||
+                        project.image.startsWith('data:image/svg+xml')
+                          ? 'object-contain bg-[#04060A]'
+                          : 'object-cover'
+                      }`}
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0F172A] to-[#04060A] p-6 text-center">

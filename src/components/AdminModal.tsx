@@ -8,7 +8,10 @@ import {
   LogOut,
   Plus,
   RefreshCw,
+  Search,
   ShieldCheck,
+  Sparkles,
+  Star,
   Trash2,
   Trophy,
   X,
@@ -64,6 +67,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [activeTab, setActiveTab] = React.useState<AdminTab>('github');
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
   const [busyAction, setBusyAction] = React.useState<string | null>(null);
+  const [projectSearch, setProjectSearch] = React.useState('');
 
   // Event / Hackathon form states
   const [eventTitle, setEventTitle] = React.useState('');
@@ -207,6 +211,65 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       }
     } catch {
       setFeedback({ ok: false, text: 'Network error while syncing GitHub.' });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleRefreshCovers = async () => {
+    setBusyAction('refresh-covers');
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/refresh-covers', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      const data = (await res.json()) as {
+        refreshedCount?: number;
+        state?: PortfolioState;
+        error?: string;
+      };
+      if (!res.ok) {
+        if (res.status === 401) setAuthToken('');
+        setFeedback({ ok: false, text: data.error ?? 'Could not refresh covers.' });
+        return;
+      }
+      if (data.state) onPortfolioUpdated(data.state);
+      setFeedback({
+        ok: true,
+        text:
+          data.refreshedCount && data.refreshedCount > 0
+            ? `Regenerated ${data.refreshedCount} synced project cover(s) with clean safe-margin framing.`
+            : 'All current projects already use static artwork.',
+      });
+    } catch {
+      setFeedback({ ok: false, text: 'Network error while refreshing covers.' });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleToggleFeatured = async (id: string, nextFeatured: boolean) => {
+    setBusyAction(`feat-${id}`);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/projects/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ featured: nextFeatured }),
+      });
+      const data = (await res.json()) as { state?: PortfolioState; error?: string };
+      if (!res.ok) {
+        if (res.status === 401) setAuthToken('');
+        setFeedback({ ok: false, text: data.error ?? 'Could not update project.' });
+        return;
+      }
+      if (data.state) onPortfolioUpdated(data.state);
+    } catch {
+      setFeedback({ ok: false, text: 'Network error updating project.' });
     } finally {
       setBusyAction(null);
     }
@@ -360,7 +423,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
+            className="w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-[#070B12] border border-white/20 text-[#F1F5F9]"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-white/15">
@@ -544,21 +607,36 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => void handleSyncGitHub()}
-                        disabled={busyAction === 'sync'}
-                        className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-xs font-semibold bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <RefreshCw
-                          className={`w-3.5 h-3.5 ${busyAction === 'sync' ? 'animate-spin' : ''}`}
-                        />
-                        <span>{busyAction === 'sync' ? 'Scanning GitHub...' : 'Sync GitHub'}</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleRefreshCovers()}
+                          disabled={busyAction !== null}
+                          title="Regenerate SVG cover artwork for synced repos"
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2.5 text-xs font-medium border border-white/20 hover:border-white/50 disabled:opacity-60 text-[#CBD5E1] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#EF4444]" />
+                          <span>
+                            {busyAction === 'refresh-covers' ? 'Refreshing...' : 'Fix Covers'}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleSyncGitHub()}
+                          disabled={busyAction !== null}
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 text-xs font-semibold bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 ${busyAction === 'sync' ? 'animate-spin' : ''}`}
+                          />
+                          <span>{busyAction === 'sync' ? 'Scanning GitHub...' : 'Sync GitHub'}</span>
+                        </button>
+                      </div>
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between text-xs font-mono-tabular text-[#94A3B8] mb-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular text-[#94A3B8] mb-2.5">
                         <span>Active Portfolio Projects ({portfolio.projects.length})</span>
                         <span>
                           {status?.githubCommitEnabled
@@ -566,34 +644,73 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                             : 'Persistence: Local Server Store'}
                         </span>
                       </div>
-                      <div className="border border-white/15 divide-y divide-white/10 bg-[#04060A]">
-                        {portfolio.projects.map((p) => (
-                          <div
-                            key={p.id}
-                            className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
-                          >
-                            <div className="min-w-0">
-                              <span className="font-mono-tabular text-[#EF4444] mr-2">
-                                {p.index}
-                              </span>
-                              <span className="font-medium text-[#F1F5F9]">{p.title}</span>
-                              <span className="text-[#64748B] ml-2 hidden sm:inline">
-                                · {p.stack.slice(0, 3).join(', ')}
-                              </span>
+
+                      {portfolio.projects.length > 6 && (
+                        <div className="relative mb-2.5">
+                          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={projectSearch}
+                            onChange={(e) => setProjectSearch(e.target.value)}
+                            placeholder="Filter projects by name or stack..."
+                            className="w-full min-h-[36px] pl-8 pr-3 py-1.5 text-xs font-mono-tabular bg-[#04060A] border border-white/15 focus:border-[#EF4444] text-[#F1F5F9] placeholder-[#64748B] focus:outline-none"
+                          />
+                        </div>
+                      )}
+
+                      <div className="max-h-72 overflow-y-auto border border-white/15 divide-y divide-white/10 bg-[#04060A]">
+                        {portfolio.projects
+                          .filter((p) => {
+                            const q = projectSearch.trim().toLowerCase();
+                            if (!q) return true;
+                            return (
+                              p.title.toLowerCase().includes(q) ||
+                              p.stack.some((s) => s.toLowerCase().includes(q))
+                            );
+                          })
+                          .map((p) => (
+                            <div
+                              key={p.id}
+                              className="px-3.5 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+                            >
+                              <div className="min-w-0 flex-1 truncate">
+                                <span className="font-mono-tabular text-[#EF4444] mr-2">
+                                  {p.index}
+                                </span>
+                                <span className="font-medium text-[#F1F5F9]">{p.title}</span>
+                                <span className="text-[#64748B] ml-2 hidden sm:inline">
+                                  · {p.stack.slice(0, 3).join(', ')}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => void handleToggleFeatured(p.id, !p.featured)}
+                                  disabled={busyAction === `feat-${p.id}`}
+                                  title={p.featured ? 'Unpin from Featured' : 'Pin to Featured'}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] border cursor-pointer ${
+                                    p.featured
+                                      ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]'
+                                      : 'border-white/10 text-[#94A3B8] hover:text-white hover:border-white/30'
+                                  }`}
+                                >
+                                  <Star className={`w-3 h-3 ${p.featured ? 'fill-current' : ''}`} />
+                                  <span>{p.featured ? 'Featured' : 'Pin'}</span>
+                                </button>
+                                {portfolio.projects.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDeleteItem('project', p.id)}
+                                    disabled={busyAction === `del-${p.id}`}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#94A3B8] hover:text-[#FCA5A5] border border-white/10 hover:border-[#EF4444]/50 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                    <span>Remove</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                            {portfolio.projects.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => void handleDeleteItem('project', p.id)}
-                                disabled={busyAction === `del-${p.id}`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-[#94A3B8] hover:text-[#FCA5A5] border border-white/10 hover:border-[#EF4444]/50 cursor-pointer shrink-0"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                                <span>Remove</span>
-                              </button>
-                            )}
-                          </div>
-                        ))}
+                          ))}
                       </div>
                     </div>
                   </div>
@@ -737,7 +854,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       <div className="text-xs font-mono-tabular text-[#94A3B8] mb-2">
                         Recent Feed &amp; Hackathon Entries ({portfolio.latestFeed.length})
                       </div>
-                      <div className="border border-white/15 divide-y divide-white/10 bg-[#04060A]">
+                      <div className="max-h-64 overflow-y-auto border border-white/15 divide-y divide-white/10 bg-[#04060A]">
                         {portfolio.latestFeed.map((item) => (
                           <div
                             key={item.id || item.index}

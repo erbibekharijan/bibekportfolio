@@ -523,14 +523,14 @@ const MentionDotSimulator: React.FC<{ liveUrl?: string }> = ({ liveUrl }) => {
       </div>
 
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="border border-white/10 bg-[#080C16] p-3.5">
+        <div className="min-w-0 border border-white/10 bg-[#080C16] p-3.5">
           <div className="text-[11px] font-mono-tabular text-[#64748B] mb-2">Raw Thread</div>
-          <pre className="whitespace-pre-wrap text-xs leading-relaxed text-[#94A3B8] font-sans">
+          <pre className="whitespace-pre-wrap break-words text-xs leading-relaxed text-[#94A3B8] font-sans">
             {t.raw}
           </pre>
         </div>
 
-        <div className="border border-white/10 bg-[#080C16] p-3.5 space-y-2.5 text-xs">
+        <div className="min-w-0 border border-white/10 bg-[#080C16] p-3.5 space-y-2.5 text-xs break-words">
           <div>
             <span className="font-mono-tabular text-[#64748B]">Summary: </span>
             <span className="text-[#F1F5F9]">{t.summary}</span>
@@ -742,26 +742,28 @@ const DynamicRepoSimulator: React.FC<{ project: ProjectItem }> = ({ project }) =
 
       {/* Active stage trace + metrics */}
       <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div className="md:col-span-7 border border-white/10 bg-[#04060A] p-3.5">
+        <div className="md:col-span-7 min-w-0 border border-white/10 bg-[#04060A] p-3.5">
           <div className="font-mono-tabular text-[11px] text-[#EF4444]">
             Stage 0{activeStep + 1} · {currentStage?.label}
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">{currentStage?.detail}</p>
+          <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1] break-words">
+            {currentStage?.detail}
+          </p>
         </div>
 
-        <div className="md:col-span-5 border border-white/10 bg-[#04060A] p-3.5 space-y-2 text-xs font-mono-tabular">
+        <div className="md:col-span-5 min-w-0 border border-white/10 bg-[#04060A] p-3.5 space-y-2 text-xs font-mono-tabular">
           {spec.metrics.map((m) => (
-            <div key={m.label} className="flex items-center justify-between gap-2">
-              <span className="text-[#94A3B8]">{m.label}</span>
-              <span className="text-[#F1F5F9]">{m.value}</span>
+            <div key={m.label} className="flex items-center justify-between gap-2 min-w-0">
+              <span className="text-[#94A3B8] truncate">{m.label}</span>
+              <span className="text-[#F1F5F9] shrink-0">{m.value}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#94A3B8] truncate max-w-full">
-          <code className="text-[#CBD5E1] truncate">{spec.sampleCommand}</code>
+        <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#94A3B8] min-w-0 w-full sm:w-auto sm:flex-1">
+          <code className="text-[#CBD5E1] truncate min-w-0 flex-1">{spec.sampleCommand}</code>
           <button
             type="button"
             onClick={copyCommand}

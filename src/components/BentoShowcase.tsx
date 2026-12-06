@@ -89,7 +89,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
     >
       {/* Cell 1: Interactive Human / Code Bio Switcher */}
       <SpotlightCard
-        className="lg:col-span-7 p-6 sm:p-7"
+        className="lg:col-span-7 min-w-0 p-5 sm:p-7"
         onMouseEnter={onSoundHover}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
@@ -198,7 +198,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
 
       {/* Cell 2: Live Bengaluru Clock, Timezone & Instant Shell Launcher */}
       <SpotlightCard
-        className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between"
+        className="lg:col-span-5 min-w-0 p-5 sm:p-7 flex flex-col justify-between"
         spotlightColor="rgba(226, 232, 240, 0.1)"
         onMouseEnter={onSoundHover}
       >
@@ -240,11 +240,11 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
 
       {/* Cell 3: Full-Width Latest Feed (Events & Hackathons Participated) */}
       <SpotlightCard
-        className="lg:col-span-12 p-6 sm:p-7"
+        className="lg:col-span-12 min-w-0 p-5 sm:p-7"
         spotlightColor="rgba(226, 232, 240, 0.08)"
         onMouseEnter={onSoundHover}
       >
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
           <span className="font-mono-tabular text-xs">
             <span className="text-[#EF4444]">Latest Feed</span>
             <span className="text-[#94A3B8]"> · Events &amp; Hackathons</span>
@@ -264,7 +264,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
           {latestFeed.slice(0, 8).map((item) => (
             <div
               key={item.id || `${item.index}-${item.title}`}
-              className="p-4 border border-white/10 bg-[#04060A]/80"
+              className="min-w-0 p-4 border border-white/10 bg-[#04060A]/80"
             >
               <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">
                 <span className="truncate">
@@ -273,10 +273,10 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
                 </span>
                 <span className="text-[#64748B] shrink-0">{item.date}</span>
               </div>
-              <div className="mt-2 font-display text-sm font-semibold text-[#F1F5F9]">
+              <div className="mt-2 font-display text-sm font-semibold text-[#F1F5F9] break-words">
                 {item.title}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#94A3B8]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#94A3B8] break-words">
                 {item.detail}
               </p>
             </div>

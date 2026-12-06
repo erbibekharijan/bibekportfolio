@@ -7,8 +7,10 @@ import {
   getAuthStatus,
   issueSessionToken,
   loadPortfolioState,
+  refreshSyncedCovers,
   removePortfolioItem,
   syncGitHubRepositories,
+  toggleProjectFeatured,
   updateAcademicProgress,
   verifyAdminPasscode,
   verifySessionToken,
@@ -121,6 +123,29 @@ export function createApiApp(): Express {
     } catch (err) {
       res.status(500).json({
         error: err instanceof Error ? err.message : 'GitHub sync failed.',
+      });
+    }
+  });
+
+  app.post('/api/admin/refresh-covers', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const result = await refreshSyncedCovers();
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Could not refresh covers.',
+      });
+    }
+  });
+
+  app.patch('/api/admin/projects/:id', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const featured = Boolean(req.body?.featured);
+      const result = await toggleProjectFeatured(req.params.id, featured);
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Could not update project.',
       });
     }
   });

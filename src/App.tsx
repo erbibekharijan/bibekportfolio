@@ -9,7 +9,6 @@ import {
   Github,
   Instagram,
   Linkedin,
-  Lock,
   Mail,
   MapPin,
   Menu,
@@ -87,6 +86,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = React.useState<boolean>(false);
   const [portraitFailed, setPortraitFailed] = React.useState<boolean>(false);
+  const [showAllMilestones, setShowAllMilestones] = React.useState<boolean>(false);
 
   const {
     profile,
@@ -181,17 +181,6 @@ export default function App() {
   };
 
   // Sync /admin URL path smoothly
-  const openAdminPanel = React.useCallback(() => {
-    setAdminOpen(true);
-    try {
-      if (window.location.pathname.replace(/\/+$/, '') !== '/admin') {
-        window.history.pushState(null, '', '/admin');
-      }
-    } catch {
-      // Ignore history restriction in embedded frames
-    }
-  }, []);
-
   const closeAdminPanel = React.useCallback(() => {
     setAdminOpen(false);
     try {
@@ -248,6 +237,7 @@ export default function App() {
   const projectCounts = React.useMemo(
     () => ({
       all: projects.length,
+      featured: projects.filter((p) => p.featured).length,
       vision: projects.filter((p) => p.domain === 'vision').length,
       web: projects.filter((p) => p.domain === 'web').length,
     }),
@@ -257,7 +247,9 @@ export default function App() {
   const filteredProjects =
     projectFilter === 'all'
       ? projects
-      : projects.filter((p) => p.domain === projectFilter);
+      : projectFilter === 'featured'
+        ? projects.filter((p) => p.featured)
+        : projects.filter((p) => p.domain === projectFilter);
 
   return (
     <div className="relative min-h-screen bg-[#04060A] text-[#F1F5F9]">
@@ -276,7 +268,7 @@ export default function App() {
 
       {/* Sticky Portfolio Header */}
       <header className="sticky top-0 z-40 border-b border-white/15 bg-[#04060A]/94">
-        <div className="max-w-6xl mx-auto px-5 md:px-10 py-3 flex items-center justify-between gap-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-5 md:px-10 py-3 flex items-center justify-between gap-3 sm:gap-6">
           {/* Zone 1: Brand lockup with thumbnail + crimson surname */}
           <a
             href="#home"
@@ -417,7 +409,7 @@ export default function App() {
       </header>
 
       {/* Main Scrollable Portfolio Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-5 md:px-10">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-5 md:px-10 overflow-x-clip">
         {/* HERO SECTION — Live Computer Vision Portrait at top on Android, right on desktop */}
         <section id="home" className="pt-8 sm:pt-14 lg:pt-16 pb-14 sm:pb-16 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -425,7 +417,7 @@ export default function App() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end"
+              className="order-1 lg:order-2 lg:col-span-5 min-w-0 flex justify-center lg:justify-end"
             >
               <VisionPortrait
                 src={profile.portraitImage}
@@ -439,7 +431,7 @@ export default function App() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="order-2 lg:order-1 lg:col-span-7"
+              className="order-2 lg:order-1 lg:col-span-7 min-w-0"
             >
               <p className="font-mono-tabular text-xs tracking-wide text-[#CBD5E1]">
                 {profile.role}
@@ -669,32 +661,46 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div>
+            <div className="min-w-0">
               <h3 className="font-display text-base font-semibold text-[#F1F5F9] mb-4">
                 Hackathons &amp; Technical Challenges
               </h3>
               <div className="border border-white/15 bg-[#06090F]/94 divide-y divide-white/15">
-                {experienceAndHackathons.map((item) => (
+                {(showAllMilestones
+                  ? experienceAndHackathons
+                  : experienceAndHackathons.slice(0, 6)
+                ).map((item) => (
                   <div key={item.id || item.title} className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
                       <span className="text-[#EF4444] font-medium">{item.period}</span>
                       <span className="text-[#94A3B8]">{item.location}</span>
                     </div>
-                    <h4 className="mt-2 font-display text-lg font-semibold text-[#F1F5F9]">
+                    <h4 className="mt-2 font-display text-lg font-semibold text-[#F1F5F9] break-words">
                       {item.title}
                     </h4>
-                    <div className="mt-0.5 text-xs font-medium text-[#CBD5E1]">
+                    <div className="mt-0.5 text-xs font-medium text-[#CBD5E1] break-words">
                       {item.organization}
                     </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8] break-words">
                       {item.detail}
                     </p>
                   </div>
                 ))}
               </div>
+              {experienceAndHackathons.length > 6 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllMilestones((v) => !v)}
+                  className="mt-3 w-full py-2.5 text-xs font-mono-tabular text-[#CBD5E1] hover:text-white border border-white/15 hover:border-[#EF4444] bg-[#06090F] transition-colors cursor-pointer"
+                >
+                  {showAllMilestones
+                    ? 'Show recent 6 milestones'
+                    : `Show all ${experienceAndHackathons.length} milestones`}
+                </button>
+              )}
             </div>
 
-            <div>
+            <div className="min-w-0">
               <h3 className="font-display text-base font-semibold text-[#F1F5F9] mb-4">
                 Academic Education
               </h3>
@@ -705,13 +711,13 @@ export default function App() {
                       <span className="text-[#EF4444] font-medium">{item.period}</span>
                       <span className="text-[#94A3B8]">{item.location}</span>
                     </div>
-                    <h4 className="mt-2 font-display text-lg font-semibold text-[#F1F5F9]">
+                    <h4 className="mt-2 font-display text-lg font-semibold text-[#F1F5F9] break-words">
                       {item.title}
                     </h4>
-                    <div className="mt-0.5 text-xs font-medium text-[#CBD5E1]">
+                    <div className="mt-0.5 text-xs font-medium text-[#CBD5E1] break-words">
                       {item.organization}
                     </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8] break-words">
                       {item.detail}
                     </p>
                   </div>
@@ -723,9 +729,9 @@ export default function App() {
 
         {/* 05 · CONTACT & FOOTER SECTION */}
         <section id="contact" className="py-16 sm:py-20 border-t border-white/15 scroll-mt-20">
-          <SpotlightCard className="p-6 sm:p-10">
+          <SpotlightCard className="p-5 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-6 min-w-0">
                 <p className="font-mono-tabular text-xs text-[#F87171]">05 · Contact</p>
                 <h2
                   className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F1F5F9]"
@@ -761,8 +767,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 border border-white/15 divide-y divide-white/10">
-                <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <div className="lg:col-span-6 min-w-0 border border-white/15 divide-y divide-white/10">
+                <div className="flex items-center justify-between gap-3 px-4 py-3.5 min-w-0">
                   <div className="flex items-center gap-3 min-w-0">
                     <Mail className="w-4 h-4 text-[#EF4444] shrink-0" />
                     <a
@@ -795,60 +801,49 @@ export default function App() {
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors min-w-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <Github className="w-4 h-4 text-[#EF4444]" />
-                    <span className="text-sm text-[#F1F5F9]">github.com/erbibekharijan</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Github className="w-4 h-4 text-[#EF4444] shrink-0" />
+                    <span className="text-sm text-[#F1F5F9] truncate">github.com/erbibekharijan</span>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8] shrink-0" />
                 </a>
 
                 <a
                   href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors min-w-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <Linkedin className="w-4 h-4 text-[#EF4444]" />
-                    <span className="text-sm text-[#F1F5F9]">linkedin.com/in/bibekharijan</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Linkedin className="w-4 h-4 text-[#EF4444] shrink-0" />
+                    <span className="text-sm text-[#F1F5F9] truncate">linkedin.com/in/bibekharijan</span>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8] shrink-0" />
                 </a>
 
                 <a
                   href={profile.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors min-w-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <Instagram className="w-4 h-4 text-[#EF4444]" />
-                    <span className="text-sm text-[#F1F5F9]">instagram.com/bibekharijan57</span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Instagram className="w-4 h-4 text-[#EF4444] shrink-0" />
+                    <span className="text-sm text-[#F1F5F9] truncate">instagram.com/bibekharijan57</span>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#94A3B8] shrink-0" />
                 </a>
               </div>
             </div>
           </SpotlightCard>
 
-          <footer className="mt-10 pb-16 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
+          <footer className="mt-10 pb-20 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
             <span>
               © 2026 <span className="text-[#EF4444]">{profile.name}</span> · BMSIT&amp;M Bengaluru
             </span>
             <div className="flex items-center gap-5">
-              <button
-                type="button"
-                onClick={() => {
-                  if (soundEnabled) audioRef.current?.playClickTick();
-                  openAdminPanel();
-                }}
-                className="inline-flex items-center gap-1.5 min-h-[36px] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
-              >
-                <Lock className="w-3 h-3 text-[#EF4444]" />
-                <span>Admin</span>
-              </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('home')}
@@ -869,7 +864,7 @@ export default function App() {
         onClick={() => void handleToggleSound()}
         aria-pressed={soundEnabled}
         aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
-        className="fixed bottom-4 left-4 z-40 border-0 bg-transparent p-0 inline-flex items-center gap-2 font-mono-tabular text-xs text-[#F1F5F9] hover:text-white transition-colors cursor-pointer select-none"
+        className="fixed bottom-4 left-4 z-40 border-0 bg-[#04060A]/80 backdrop-blur-sm px-2 py-1 inline-flex items-center gap-2 font-mono-tabular text-xs text-[#F1F5F9] hover:text-white transition-colors cursor-pointer select-none"
       >
         <span aria-hidden="true" className="inline-flex items-end gap-[2px] h-3">
           {[0, 1, 2, 3].map((bar) => (
@@ -898,7 +893,6 @@ export default function App() {
         portfolio={portfolio}
         onClose={() => setTerminalOpen(false)}
         onRunProject={(project) => handleInspectProject(project, true)}
-        onOpenAdmin={openAdminPanel}
         onToggleSound={() => void handleToggleSound()}
         onKeySound={() => soundEnabled && audioRef.current?.playKeyTick()}
       />
