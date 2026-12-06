@@ -1,14 +1,17 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Github, Instagram, Linkedin, Mail, Printer, X } from 'lucide-react';
-import { LATEST_FEED, PROFILE, PROJECTS, SKILL_GROUPS } from '../data/portfolio';
+import type { PortfolioState } from '../data/portfolio';
 
 interface SummaryModalProps {
   open: boolean;
+  portfolio: PortfolioState;
   onClose: () => void;
 }
 
-export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => {
+export const SummaryModal: React.FC<SummaryModalProps> = ({ open, portfolio, onClose }) => {
+  const { profile, latestFeed, projects, skillGroups } = portfolio;
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -67,8 +70,8 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
             <div className="p-6 sm:p-8 space-y-6">
               <div className="flex items-center gap-4">
                 <img
-                  src={PROFILE.portraitImage}
-                  alt={PROFILE.name}
+                  src={profile.portraitImage}
+                  alt={profile.name}
                   referrerPolicy="no-referrer"
                   className="w-16 h-16 object-cover border border-[#EF4444]/60 shrink-0"
                 />
@@ -77,13 +80,13 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
                     id="summary-modal-title"
                     className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#EF4444]"
                   >
-                    {PROFILE.name}
+                    {profile.name}
                   </h2>
-                  <p className="mt-0.5 text-xs font-mono-tabular text-[#CBD5E1]">{PROFILE.role}</p>
+                  <p className="mt-0.5 text-xs font-mono-tabular text-[#CBD5E1]">{profile.role}</p>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#CBD5E1]">{PROFILE.shortBio}</p>
+              <p className="text-sm leading-relaxed text-[#CBD5E1]">{profile.shortBio}</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/15">
                 <div>
@@ -91,8 +94,8 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
                     Recent Events &amp; Hackathons
                   </div>
                   <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
-                    {LATEST_FEED.map((e) => (
-                      <li key={e.index}>
+                    {latestFeed.slice(0, 6).map((e) => (
+                      <li key={e.id || e.index}>
                         <span className="text-[#F1F5F9] font-medium">{e.title}</span> — {e.tag}
                       </li>
                     ))}
@@ -101,10 +104,10 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
 
                 <div>
                   <div className="text-xs font-mono-tabular text-[#F87171] mb-2">
-                    5 GitHub Repositories
+                    {projects.length} GitHub Repositories
                   </div>
                   <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
-                    {PROJECTS.map((p) => (
+                    {projects.map((p) => (
                       <li key={p.id}>
                         <span className="text-[#F1F5F9] font-medium">{p.title}</span> —{' '}
                         {p.stack.slice(0, 2).join(', ')}
@@ -117,20 +120,20 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
               <div className="pt-4 border-t border-white/15">
                 <div className="text-xs font-mono-tabular text-[#64748B] mb-2">Core Stack</div>
                 <p className="text-xs font-mono-tabular leading-relaxed text-[#CBD5E1]">
-                  {SKILL_GROUPS.flatMap((g) => g.items.slice(0, 3)).join(' · ')}
+                  {skillGroups.flatMap((g) => g.items.slice(0, 3)).join(' · ')}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-4 text-xs font-mono-tabular">
                 <a
-                  href={`mailto:${PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="inline-flex items-center gap-1.5 text-[#F1F5F9] hover:underline"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#EF4444]" />
-                  <span>{PROFILE.email}</span>
+                  <span>{profile.email}</span>
                 </a>
                 <a
-                  href={PROFILE.githubUrl}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[#94A3B8] hover:text-white"
@@ -140,7 +143,7 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href={PROFILE.linkedinUrl}
+                  href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[#94A3B8] hover:text-white"
@@ -150,7 +153,7 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({ open, onClose }) => 
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href={PROFILE.instagramUrl}
+                  href={profile.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[#94A3B8] hover:text-white"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, Play, RefreshCw } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
 
 interface ProjectVisualRunnerProps {
@@ -19,7 +19,7 @@ export const ProjectVisualRunner: React.FC<ProjectVisualRunnerProps> = ({ projec
     case 'stake':
       return <StakeSimulator liveUrl={project.liveUrl} />;
     default:
-      return null;
+      return <DynamicRepoSimulator project={project} />;
   }
 };
 
@@ -634,6 +634,156 @@ const StakeSimulator: React.FC<{ liveUrl?: string }> = ({ liveUrl }) => {
           </a>
         </div>
       )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* 6. DynamicRepoSimulator: Interactive Architecture Sandbox for Synced Repos */
+/* -------------------------------------------------------------------------- */
+const DynamicRepoSimulator: React.FC<{ project: ProjectItem }> = ({ project }) => {
+  const spec = project.demoSpec ?? {
+    modeLabel: 'Interactive Repository Sandbox',
+    tagline: `Execution walkthrough for ${project.title}`,
+    pipelineSteps: [
+      {
+        label: 'Initialize Runtime',
+        detail: `Loads ${project.stack.slice(0, 2).join(' + ')} modules from repository.`,
+        latency: '14ms',
+      },
+      {
+        label: 'Execute Core Logic',
+        detail: project.highlights[0] ?? project.description,
+        latency: '32ms',
+      },
+      {
+        label: 'Emit Verified Result',
+        detail: project.highlights[1] ?? 'Produces structured output and completes run cleanly.',
+        latency: '12ms',
+      },
+    ],
+    metrics: [
+      { label: 'Domain', value: project.domain === 'vision' ? 'AI / Vision' : 'Web / Full-Stack' },
+      { label: 'Primary Stack', value: project.stack[0] ?? 'TypeScript' },
+      { label: 'Year', value: project.year },
+    ],
+    sampleCommand: `git clone ${project.repoUrl}.git`,
+  };
+
+  const [activeStep, setActiveStep] = React.useState(0);
+  const [running, setRunning] = React.useState(false);
+  const [copiedCmd, setCopiedCmd] = React.useState(false);
+
+  const runSequence = () => {
+    setRunning(true);
+    setActiveStep(0);
+    spec.pipelineSteps.forEach((_, idx) => {
+      window.setTimeout(() => {
+        setActiveStep(idx);
+        if (idx === spec.pipelineSteps.length - 1) {
+          setRunning(false);
+        }
+      }, idx * 420);
+    });
+  };
+
+  const copyCommand = () => {
+    void navigator.clipboard?.writeText(spec.sampleCommand);
+    setCopiedCmd(true);
+    window.setTimeout(() => setCopiedCmd(false), 1800);
+  };
+
+  const currentStage = spec.pipelineSteps[activeStep] ?? spec.pipelineSteps[0];
+
+  return (
+    <div className="bg-[#05080F] border border-white/15 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <div className="font-mono-tabular text-xs text-[#94A3B8]">{spec.modeLabel}</div>
+          <div className="font-display text-sm font-semibold text-[#F1F5F9]">{spec.tagline}</div>
+        </div>
+        <button
+          type="button"
+          onClick={runSequence}
+          disabled={running}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-60 text-white transition-colors cursor-pointer"
+        >
+          <Play className="w-3 h-3" />
+          <span>{running ? 'Running...' : 'Step Pipeline'}</span>
+        </button>
+      </div>
+
+      {/* Stage selector */}
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {spec.pipelineSteps.map((step, idx) => {
+          const active = idx === activeStep;
+          return (
+            <button
+              key={step.label}
+              type="button"
+              onClick={() => setActiveStep(idx)}
+              className={`p-3 border text-left transition-colors cursor-pointer ${
+                active
+                  ? 'border-[#EF4444] bg-[#EF4444]/12 text-white'
+                  : 'border-white/15 bg-[#070B13] text-[#94A3B8] hover:text-white'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular">
+                <span className={active ? 'text-[#EF4444]' : 'text-[#64748B]'}>
+                  0{idx + 1}
+                </span>
+                <span>{step.latency}</span>
+              </div>
+              <div className="mt-1.5 text-xs font-medium text-[#F1F5F9]">{step.label}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active stage trace + metrics */}
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="md:col-span-7 border border-white/10 bg-[#04060A] p-3.5">
+          <div className="font-mono-tabular text-[11px] text-[#EF4444]">
+            Stage 0{activeStep + 1} · {currentStage?.label}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">{currentStage?.detail}</p>
+        </div>
+
+        <div className="md:col-span-5 border border-white/10 bg-[#04060A] p-3.5 space-y-2 text-xs font-mono-tabular">
+          {spec.metrics.map((m) => (
+            <div key={m.label} className="flex items-center justify-between gap-2">
+              <span className="text-[#94A3B8]">{m.label}</span>
+              <span className="text-[#F1F5F9]">{m.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#94A3B8] truncate max-w-full">
+          <code className="text-[#CBD5E1] truncate">{spec.sampleCommand}</code>
+          <button
+            type="button"
+            onClick={copyCommand}
+            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] border border-white/15 hover:border-white/40 text-[#CBD5E1] hover:text-white cursor-pointer shrink-0"
+          >
+            {copiedCmd ? <Check className="w-3 h-3 text-[#EF4444]" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedCmd ? 'Copied' : 'Copy'}</span>
+          </button>
+        </div>
+
+        {project.liveUrl && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E2E8F0] hover:text-white shrink-0"
+          >
+            <span>Open Live Deployment</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        )}
+      </div>
     </div>
   );
 };

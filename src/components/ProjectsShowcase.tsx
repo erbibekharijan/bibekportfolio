@@ -13,6 +13,11 @@ import { SpotlightCard } from './SpotlightCard';
 
 interface ProjectsShowcaseProps {
   projects: ProjectItem[];
+  counts: {
+    all: number;
+    vision: number;
+    web: number;
+  };
   filter: ProjectCategory;
   onFilterChange: (next: ProjectCategory) => void;
   onOpenModal: (project: ProjectItem, startWithVisual?: boolean) => void;
@@ -37,6 +42,7 @@ const SLIDE_VARIANTS = {
 
 export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({
   projects,
+  counts,
   filter,
   onFilterChange,
   onOpenModal,
@@ -91,9 +97,9 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({
         <div className="flex flex-wrap items-center gap-1 p-1 border border-white/15 bg-[#070B12] self-start md:self-auto">
           {(
             [
-              ['all', 'All (5)'],
-              ['vision', 'AI & Vision (3)'],
-              ['web', 'Web & Full-Stack (2)'],
+              ['all', `All (${counts.all})`],
+              ['vision', `AI & Vision (${counts.vision})`],
+              ['web', `Web & Full-Stack (${counts.web})`],
             ] as Array<[ProjectCategory, string]>
           ).map(([key, label]) => {
             const active = filter === key;
@@ -283,7 +289,7 @@ export const ProjectsShowcase: React.FC<ProjectsShowcaseProps> = ({
                   }`}
                 >
                   <span className={active ? 'text-[#EF4444]' : 'text-[#64748B]'}>
-                    {proj.index}
+                    {String(idx + 1).padStart(2, '0')}
                   </span>{' '}
                   {proj.title.split(' ')[0]}
                 </button>

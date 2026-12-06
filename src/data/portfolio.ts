@@ -2,6 +2,21 @@ export type SectionId = 'home' | 'overview' | 'projects' | 'skills' | 'about' | 
 
 export type ProjectCategory = 'all' | 'vision' | 'web';
 
+export interface DynamicDemoSpec {
+  modeLabel: string;
+  tagline: string;
+  pipelineSteps: Array<{
+    label: string;
+    detail: string;
+    latency: string;
+  }>;
+  metrics: Array<{
+    label: string;
+    value: string;
+  }>;
+  sampleCommand: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -16,14 +31,19 @@ export interface ProjectItem {
   repoUrl: string;
   liveUrl?: string;
   highlights: string[];
+  autoSynced?: boolean;
+  demoSpec?: DynamicDemoSpec;
 }
 
 export interface FeedEventItem {
+  id?: string;
   index: string;
   date: string;
   tag: string;
   title: string;
   detail: string;
+  location?: string;
+  organization?: string;
 }
 
 export interface SkillGroup {
@@ -34,6 +54,7 @@ export interface SkillGroup {
 }
 
 export interface MilestoneItem {
+  id?: string;
   period: string;
   title: string;
   organization: string;
@@ -41,12 +62,48 @@ export interface MilestoneItem {
   location: string;
 }
 
-export const PROFILE = {
+export interface ProfileData {
+  name: string;
+  academicYearLabel: string;
+  degreeProgram: string;
+  collegeShort: string;
+  role: string;
+  headline: string;
+  shortBio: string;
+  currentFocus: string;
+  academicStatus: string;
+  currentCgpa?: string;
+  portraitImage: string;
+  location: string;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  instagramUrl: string;
+}
+
+export interface PortfolioState {
+  profile: ProfileData;
+  latestFeed: FeedEventItem[];
+  projects: ProjectItem[];
+  skillGroups: SkillGroup[];
+  experienceAndHackathons: MilestoneItem[];
+  education: MilestoneItem[];
+  updatedAt: string;
+}
+
+export const PROFILE: ProfileData = {
   name: 'Bibek Harijan',
+  academicYearLabel: 'First-Year',
+  degreeProgram: 'B.E. CSE',
+  collegeShort: 'BMSIT&M Bengaluru',
   role: 'First-Year B.E. CSE Student · BMSIT&M Bengaluru',
   headline: 'Software & Computer Vision Developer.',
   shortBio:
     'I am a first-year B.E. Computer Science & Engineering student at BMS Institute of Technology & Management, Bengaluru (originally from Bardaghat, Nepal). I learn by building real software—combining PyTorch and YOLOv8 computer vision pipelines with clean TypeScript web applications.',
+  currentFocus:
+    'Focused on algorithms, systems programming, AI/ML engineering, and student hackathon teams.',
+  academicStatus: 'Currently in 1st Year',
+  currentCgpa: '',
   portraitImage: '/src/assets/images/gh_avatar.jpg',
   location: 'Bengaluru, India · Bardaghat-4, Nawalparasi, Nepal',
   email: 'harijandh@gmail.com',
@@ -57,34 +114,46 @@ export const PROFILE = {
 
 export const LATEST_FEED: FeedEventItem[] = [
   {
+    id: 'signal-odyssey',
     index: '01',
     date: '2026',
     tag: '1st Place Winner',
     title: 'Signal Odyssey · BMSIT&M',
+    organization: 'Technical Competition · BMSIT&M',
+    location: 'BMSIT&M Bengaluru',
     detail:
       'Won 1st Place at Signal Odyssey, solving applied signal processing and engineering challenges at BMSIT&M.',
   },
   {
+    id: 'protocol-x',
     index: '02',
     date: '2026',
     tag: 'PALS Technical Event',
     title: 'Protocol X · BMSIT&M',
+    organization: 'Organized by PALS · BMSIT&M',
+    location: 'BMSIT&M Bengaluru',
     detail:
       'Attended Protocol X organized by PALS at BMSIT&M, collaborating across engineering problem-solving sessions.',
   },
   {
+    id: 'decodex-starforge',
     index: '03',
     date: '2026',
     tag: 'National CTF & Hackathon',
     title: 'DecodeX & StarForge 2026',
+    organization: 'IEEE SPS & Software Track · BMSIT&M',
+    location: 'BMSIT&M Bengaluru',
     detail:
       'Competed in the IEEE SPS DecodeX Signal Processing CTF and the 24-hour national StarForge 2026 hackathon.',
   },
   {
+    id: 'unstop-gcloud',
     index: '04',
     date: '2026',
     tag: '10/10 Batches Completed',
     title: 'Unstop × Google Cloud Workshop',
+    organization: '10 / 10 Batches Completed',
+    location: 'Online · Bengaluru',
     detail:
       'Successfully completed all 10 batches of the Unstop × Google Cloud Workshop on cloud fundamentals and workflows.',
   },
@@ -214,6 +283,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
   {
+    id: 'exp-signal-odyssey',
     period: '2026',
     title: 'Signal Odyssey — 1st Place Winner',
     organization: 'Technical Competition · BMSIT&M',
@@ -222,6 +292,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
     location: 'BMSIT&M Bengaluru',
   },
   {
+    id: 'exp-protocol-x',
     period: '2026',
     title: 'Protocol X — PALS at BMSIT&M',
     organization: 'Organized by PALS · BMSIT&M',
@@ -230,6 +301,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
     location: 'BMSIT&M Bengaluru',
   },
   {
+    id: 'exp-unstop-gcloud',
     period: '2026',
     title: 'Unstop × Google Cloud Workshop',
     organization: '10 / 10 Batches Completed',
@@ -238,6 +310,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
     location: 'Online · Bengaluru',
   },
   {
+    id: 'exp-decodex',
     period: '2026',
     title: 'DecodeX — Signal Processing & CTF',
     organization: 'IEEE Signal Processing Society · BMSIT&M',
@@ -246,6 +319,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
     location: 'BMSIT&M Bengaluru',
   },
   {
+    id: 'exp-starforge',
     period: '2026',
     title: 'StarForge 24-Hour National Hackathon',
     organization: 'Software Track · BMSIT&M',
@@ -254,6 +328,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
     location: 'BMSIT&M Bengaluru',
   },
   {
+    id: 'exp-dream-tech',
     period: '2024',
     title: 'Web Engineering Foundations',
     organization: 'Dream Technical College',
@@ -265,6 +340,7 @@ export const EXPERIENCE_AND_HACKATHONS: MilestoneItem[] = [
 
 export const EDUCATION: MilestoneItem[] = [
   {
+    id: 'edu-bmsit',
     period: '2025 — Present',
     title: 'B.E. in Computer Science & Engineering',
     organization: 'BMS Institute of Technology & Management (BMSIT&M)',
@@ -273,6 +349,7 @@ export const EDUCATION: MilestoneItem[] = [
     location: 'Bengaluru, Karnataka',
   },
   {
+    id: 'edu-plus2',
     period: '2023 — 2025',
     title: '+2 Higher Secondary (Science Stream)',
     organization: 'Kumudini English Boarding School',
@@ -281,6 +358,7 @@ export const EDUCATION: MilestoneItem[] = [
     location: 'Nawalparasi, Nepal',
   },
   {
+    id: 'edu-secondary',
     period: '2021 — 2023',
     title: 'Secondary Education (Class 9–10)',
     organization: 'Kumudini English Boarding School',
@@ -289,3 +367,13 @@ export const EDUCATION: MilestoneItem[] = [
     location: 'Nawalparasi, Nepal',
   },
 ];
+
+export const DEFAULT_PORTFOLIO_STATE: PortfolioState = {
+  profile: PROFILE,
+  latestFeed: LATEST_FEED,
+  projects: PROJECTS,
+  skillGroups: SKILL_GROUPS,
+  experienceAndHackathons: EXPERIENCE_AND_HACKATHONS,
+  education: EDUCATION,
+  updatedAt: '2026-04-01T00:00:00.000Z',
+};

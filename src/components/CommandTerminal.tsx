@@ -1,20 +1,15 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Terminal, X } from 'lucide-react';
-import {
-  EXPERIENCE_AND_HACKATHONS,
-  LATEST_FEED,
-  PROFILE,
-  PROJECTS,
-  SKILL_GROUPS,
-  type ProjectItem,
-} from '../data/portfolio';
+import type { PortfolioState, ProjectItem } from '../data/portfolio';
 
 interface CommandTerminalProps {
   open: boolean;
   soundEnabled: boolean;
+  portfolio: PortfolioState;
   onClose: () => void;
   onRunProject: (project: ProjectItem) => void;
+  onOpenAdmin: () => void;
   onToggleSound: () => void;
   onKeySound?: () => void;
 }
@@ -35,23 +30,28 @@ const QUICK_COMMANDS = [
   'events',
   'sound',
   'hire',
+  'admin',
 ];
 
 export const CommandTerminal: React.FC<CommandTerminalProps> = ({
   open,
   soundEnabled,
+  portfolio,
   onClose,
   onRunProject,
+  onOpenAdmin,
   onToggleSound,
   onKeySound,
 }) => {
+  const { profile, projects, skillGroups, latestFeed, experienceAndHackathons } = portfolio;
+
   const [input, setInput] = React.useState('');
   const [entries, setEntries] = React.useState<LogEntry[]>([
     {
       id: 1,
       lines: [
         'Bibek Harijan Interactive Portfolio Shell',
-        'Type "help" or tap any quick command below to inspect codebases, run live visuals, or get hiring contact details.',
+        'Type "help" or tap any quick command below to inspect codebases, run live visuals, or manage portfolio updates.',
       ],
     },
   ]);
@@ -94,18 +94,30 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
       return;
     }
 
+    if (lower === 'admin') {
+      appendEntry({
+        command: cmd,
+        accent: true,
+        lines: ['Opening secured Portfolio Admin console...'],
+      });
+      onClose();
+      onOpenAdmin();
+      return;
+    }
+
     if (lower === 'help') {
       appendEntry({
         command: cmd,
         lines: [
           'Available commands:',
           '  whoami             Identity, college & engineering focus',
-          '  projects           List all 5 GitHub repositories',
-          '  run <name>         Launch interactive visual (astravision, parkingsystem, mentalist, mentiondot, stake)',
+          `  projects           List all ${projects.length} synced repositories`,
+          '  run <name>         Launch interactive visual for any repository',
           '  skills             Core languages, AI/CV & full-stack tooling',
           '  events             Hackathons & technical challenges',
           '  sound              Toggle Web Audio synthesizer',
           '  hire               Copy email & show direct recruiter links',
+          '  admin              Open secured GitHub Sync & Admin console',
           '  clear              Clear terminal output',
         ],
       });
@@ -117,9 +129,9 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
         command: cmd,
         accent: true,
         lines: [
-          `${PROFILE.name} — ${PROFILE.role}`,
-          `Origin: ${PROFILE.location}`,
-          PROFILE.shortBio,
+          `${profile.name} — ${profile.role}`,
+          `Origin: ${profile.location}`,
+          profile.shortBio,
         ],
       });
       return;
@@ -128,7 +140,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
     if (lower === 'projects' || lower === 'ls') {
       appendEntry({
         command: cmd,
-        lines: PROJECTS.map(
+        lines: projects.map(
           (p) => `${p.index}. ${p.title} (${p.stack.slice(0, 3).join(', ')}) — run ${p.id}`,
         ),
       });
@@ -137,7 +149,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
 
     if (lower.startsWith('run ')) {
       const target = lower.replace(/^run\s+/, '').trim();
-      const matched = PROJECTS.find(
+      const matched = projects.find(
         (p) =>
           p.id.toLowerCase().includes(target) ||
           p.title.toLowerCase().includes(target),
@@ -155,7 +167,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
         appendEntry({
           command: cmd,
           lines: [
-            `Project "${target}" not found. Try: astravision, parkingsystem, mentalist, mentiondot, or stake.`,
+            `Project "${target}" not found. Try: ${projects.map((p) => p.id).join(', ')}.`,
           ],
         });
       }
@@ -165,7 +177,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
     if (lower === 'skills') {
       appendEntry({
         command: cmd,
-        lines: SKILL_GROUPS.map((g) => `${g.category}: ${g.items.join(' · ')}`),
+        lines: skillGroups.map((g) => `${g.category}: ${g.items.join(' · ')}`),
       });
       return;
     }
@@ -174,8 +186,8 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
       appendEntry({
         command: cmd,
         lines: [
-          ...LATEST_FEED.map((e) => `[${e.date}] ${e.title} — ${e.detail}`),
-          `Milestones logged: ${EXPERIENCE_AND_HACKATHONS.length}`,
+          ...latestFeed.map((e) => `[${e.date}] ${e.title} — ${e.detail}`),
+          `Milestones logged: ${experienceAndHackathons.length}`,
         ],
       });
       return;
@@ -192,15 +204,15 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
     }
 
     if (lower === 'hire' || lower === 'contact') {
-      void navigator.clipboard?.writeText(PROFILE.email);
+      void navigator.clipboard?.writeText(profile.email);
       appendEntry({
         command: cmd,
         accent: true,
         lines: [
-          `Email copied to clipboard: ${PROFILE.email}`,
-          `GitHub:    ${PROFILE.githubUrl}`,
-          `LinkedIn:  ${PROFILE.linkedinUrl}`,
-          `Instagram: ${PROFILE.instagramUrl}`,
+          `Email copied to clipboard: ${profile.email}`,
+          `GitHub:    ${profile.githubUrl}`,
+          `LinkedIn:  ${profile.linkedinUrl}`,
+          `Instagram: ${profile.instagramUrl}`,
         ],
       });
       return;
@@ -325,7 +337,7 @@ export const CommandTerminal: React.FC<CommandTerminalProps> = ({
                   onKeySound?.();
                   setInput(e.target.value);
                 }}
-                placeholder='Type "help", "projects", or "run astravision"...'
+                placeholder='Type "help", "projects", "admin", or "run astravision"...'
                 aria-label="Terminal command input"
                 className="flex-1 bg-transparent text-xs font-mono-tabular text-[#F1F5F9] placeholder-[#64748B] focus:outline-none"
               />

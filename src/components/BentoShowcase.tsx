@@ -1,29 +1,22 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Check, Code2, Copy, Globe, Terminal } from 'lucide-react';
-import { LATEST_FEED, PROFILE } from '../data/portfolio';
+import type { FeedEventItem, ProfileData } from '../data/portfolio';
 import { SpotlightCard } from './SpotlightCard';
 
 interface BentoShowcaseProps {
+  profile: ProfileData;
+  latestFeed: FeedEventItem[];
+  projectCount: number;
   onOpenShell: () => void;
   onSoundClick?: () => void;
   onSoundHover?: () => void;
 }
 
-const CODE_SNIPPET = `export const engineer = {
-  name: "Bibek Harijan",
-  degree: "B.E. Computer Science & Engineering (Year 1)",
-  university: "BMSIT&M, Bengaluru",
-  hometown: "Bardaghat-4, Nawalparasi, Nepal",
-  focus: ["Computer Vision", "Applied AI", "Full-Stack TypeScript"],
-  stack: ["PyTorch", "YOLOv8", "OpenCV", "React", "Express", "Supabase"],
-  achievements: ["1st Place · Signal Odyssey", "10/10 Batches · Unstop x Google Cloud"],
-  events: ["Protocol X (PALS BMSIT)", "DecodeX (IEEE SPS CTF)", "StarForge 2026"],
-  github: "https://github.com/erbibekharijan",
-  availableFor: "Internships & Engineering Teams",
-} as const;`;
-
 export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
+  profile,
+  latestFeed,
+  projectCount,
   onOpenShell,
   onSoundClick,
   onSoundHover,
@@ -48,12 +41,43 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
     return () => window.clearInterval(id);
   }, []);
 
+  const yearCodeLabel =
+    profile.academicYearLabel === 'Graduate'
+      ? 'Graduate'
+      : profile.academicYearLabel.replace('-Year', ' Year');
+
+  const topAchievements = latestFeed
+    .slice(0, 2)
+    .map((f) => `${f.tag} · ${f.title.split('·')[0].trim()}`);
+
+  const codeSnippet = React.useMemo(
+    () => `export const engineer = {
+  name: "${profile.name}",
+  degree: "B.E. Computer Science & Engineering (${yearCodeLabel})",
+  university: "${profile.collegeShort}",
+  hometown: "Bardaghat-4, Nawalparasi, Nepal",
+  focus: ["Computer Vision", "Applied AI", "Full-Stack TypeScript"],
+  stack: ["PyTorch", "YOLOv8", "OpenCV", "React", "Express", "Supabase"],
+  achievements: ${JSON.stringify(topAchievements)},
+  projects: ${projectCount},
+  github: "${profile.githubUrl}",
+  availableFor: "Internships & Engineering Teams",
+} as const;`,
+    [profile.name, profile.collegeShort, profile.githubUrl, yearCodeLabel, projectCount, topAchievements],
+  );
+
   const handleCopySnippet = () => {
     onSoundClick?.();
-    void navigator.clipboard?.writeText(CODE_SNIPPET);
+    void navigator.clipboard?.writeText(codeSnippet);
     setCopiedCode(true);
     window.setTimeout(() => setCopiedCode(false), 1800);
   };
+
+  const leadItem = latestFeed[0];
+  const yearProse =
+    profile.academicYearLabel === 'Graduate'
+      ? 'undergraduate engineering'
+      : `${profile.academicYearLabel.toLowerCase()} students`;
 
   return (
     <motion.div
@@ -112,21 +136,33 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
               Building production computer vision &amp; full-stack products early.
             </h3>
             <p className="text-sm leading-relaxed text-[#94A3B8]">
-              Most first-year students stay inside coursework. I ship end-to-end projects—from
-              CPU-first PyTorch Grad-CAM defence classifiers and YOLOv8 smart parking pipelines to
-              TypeScript + Supabase web platforms built in 24-hour national hackathons.
+              Most {yearProse} stay inside coursework. I ship end-to-end projects—from CPU-first
+              PyTorch Grad-CAM defence classifiers and YOLOv8 smart parking pipelines to TypeScript +
+              Supabase web platforms built in 24-hour national hackathons.
             </p>
             <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <div className="font-mono-tabular text-[#EF4444]">1st Place</div>
-                <div className="mt-1 text-[#CBD5E1]">Signal Odyssey @ BMSIT&amp;M</div>
+                <div className="font-mono-tabular text-[#EF4444]">
+                  {leadItem ? leadItem.tag : '1st Place'}
+                </div>
+                <div className="mt-1 text-[#CBD5E1]">
+                  {leadItem ? leadItem.title : 'Signal Odyssey @ BMSIT&M'}
+                </div>
               </div>
               <div>
-                <div className="font-mono-tabular text-[#EF4444]">10 / 10 Batches</div>
-                <div className="mt-1 text-[#CBD5E1]">Unstop × Google Cloud</div>
+                <div className="font-mono-tabular text-[#EF4444]">
+                  {profile.academicYearLabel}
+                </div>
+                <div className="mt-1 text-[#CBD5E1]">
+                  {profile.currentCgpa
+                    ? `${profile.degreeProgram} · ${profile.currentCgpa}`
+                    : profile.academicStatus || `${profile.degreeProgram} @ BMSIT&M`}
+                </div>
               </div>
               <div>
-                <div className="font-mono-tabular text-[#EF4444]">05 Repositories</div>
+                <div className="font-mono-tabular text-[#EF4444]">
+                  {String(projectCount).padStart(2, '0')} Repositories
+                </div>
                 <div className="mt-1 text-[#CBD5E1]">Open-source on GitHub</div>
               </div>
             </div>
@@ -154,7 +190,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
               </button>
             </div>
             <pre className="p-4 border border-white/10 bg-[#04060A] overflow-x-auto text-xs font-mono-tabular leading-relaxed text-[#CBD5E1]">
-              <code>{CODE_SNIPPET}</code>
+              <code>{codeSnippet}</code>
             </pre>
           </div>
         )}
@@ -179,7 +215,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
             {istTime || '—'}
           </div>
           <p className="mt-2 text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-            Studying B.E. Computer Science &amp; Engineering at BMSIT&amp;M. Originally from
+            {profile.academicYearLabel} {profile.degreeProgram} at BMSIT&amp;M. Originally from
             Bardaghat, Nawalparasi, Nepal.
           </p>
         </div>
@@ -214,7 +250,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
             <span className="text-[#94A3B8]"> · Events &amp; Hackathons</span>
           </span>
           <a
-            href={PROFILE.linkedinUrl}
+            href={profile.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-mono-tabular text-[#94A3B8] hover:text-white transition-colors"
@@ -225,17 +261,17 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
         </div>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {LATEST_FEED.map((item) => (
+          {latestFeed.slice(0, 8).map((item) => (
             <div
-              key={item.index}
+              key={item.id || `${item.index}-${item.title}`}
               className="p-4 border border-white/10 bg-[#04060A]/80"
             >
               <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">
-                <span>
+                <span className="truncate">
                   <span className="text-[#EF4444] font-medium">{item.index}</span>
                   <span className="text-[#94A3B8]"> · {item.tag}</span>
                 </span>
-                <span className="text-[#64748B]">{item.date}</span>
+                <span className="text-[#64748B] shrink-0">{item.date}</span>
               </div>
               <div className="mt-2 font-display text-sm font-semibold text-[#F1F5F9]">
                 {item.title}

@@ -9,12 +9,14 @@ import {
   Github,
   Instagram,
   Linkedin,
+  Lock,
   Mail,
   MapPin,
   Menu,
   Terminal,
   X,
 } from 'lucide-react';
+import { AdminModal } from './components/AdminModal';
 import { BentoShowcase } from './components/BentoShowcase';
 import { CommandTerminal } from './components/CommandTerminal';
 import { CursorReticle } from './components/CursorReticle';
@@ -28,11 +30,8 @@ import { SpotlightCard } from './components/SpotlightCard';
 import { SummaryModal } from './components/SummaryModal';
 import { VisionPortrait } from './components/VisionPortrait';
 import {
-  EDUCATION,
-  EXPERIENCE_AND_HACKATHONS,
-  PROFILE,
-  PROJECTS,
-  SKILL_GROUPS,
+  DEFAULT_PORTFOLIO_STATE,
+  type PortfolioState,
   type ProjectCategory,
   type ProjectItem,
   type SectionId,
@@ -74,16 +73,44 @@ const MARQUEE_BOTTOM = [
 export default function App() {
   const audioRef = React.useRef<SpatialAudioEngine | null>(null);
 
+  const [portfolio, setPortfolio] = React.useState<PortfolioState>(DEFAULT_PORTFOLIO_STATE);
   const [activeSection, setActiveSection] = React.useState<SectionId>('home');
   const [projectFilter, setProjectFilter] = React.useState<ProjectCategory>('all');
   const [selectedProject, setSelectedProject] = React.useState<ProjectItem | null>(null);
   const [modalMode, setModalMode] = React.useState<'visual' | 'overview'>('visual');
   const [summaryOpen, setSummaryOpen] = React.useState<boolean>(false);
   const [terminalOpen, setTerminalOpen] = React.useState<boolean>(false);
+  const [adminOpen, setAdminOpen] = React.useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = React.useState<boolean>(false);
   const [portraitFailed, setPortraitFailed] = React.useState<boolean>(false);
+
+  const {
+    profile,
+    latestFeed,
+    projects,
+    skillGroups,
+    experienceAndHackathons,
+    education,
+  } = portfolio;
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch('/api/portfolio')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: PortfolioState | null) => {
+        if (!cancelled && data && data.profile && Array.isArray(data.projects)) {
+          setPortfolio(data);
+        }
+      })
+      .catch(() => {
+        // Fallback smoothly to initial seeded defaults
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const smoothScrollProgress = useSpring(scrollYProgress, {
@@ -160,7 +187,7 @@ export default function App() {
 
   const handleCopyEmail = () => {
     if (soundEnabled) audioRef.current?.playClickTick();
-    void navigator.clipboard?.writeText(PROFILE.email);
+    void navigator.clipboard?.writeText(profile.email);
     setCopiedEmail(true);
     window.setTimeout(() => setCopiedEmail(false), 2000);
   };
@@ -171,10 +198,19 @@ export default function App() {
     setSelectedProject(project);
   };
 
+  const projectCounts = React.useMemo(
+    () => ({
+      all: projects.length,
+      vision: projects.filter((p) => p.domain === 'vision').length,
+      web: projects.filter((p) => p.domain === 'web').length,
+    }),
+    [projects],
+  );
+
   const filteredProjects =
     projectFilter === 'all'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.domain === projectFilter);
+      ? projects
+      : projects.filter((p) => p.domain === projectFilter);
 
   return (
     <div className="relative min-h-screen bg-[#04060A] text-[#F1F5F9]">
@@ -205,8 +241,8 @@ export default function App() {
           >
             {!portraitFailed && (
               <img
-                src={PROFILE.portraitImage}
-                alt={PROFILE.name}
+                src={profile.portraitImage}
+                alt={profile.name}
                 referrerPolicy="no-referrer"
                 onError={() => setPortraitFailed(true)}
                 className="w-8 h-8 object-cover border border-[#EF4444]/65 shrink-0"
@@ -345,8 +381,8 @@ export default function App() {
               className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end"
             >
               <VisionPortrait
-                src={PROFILE.portraitImage}
-                name={PROFILE.name}
+                src={profile.portraitImage}
+                name={profile.name}
                 onSoundSwitch={() => soundEnabled && audioRef.current?.playClickTick()}
               />
             </motion.div>
@@ -359,7 +395,7 @@ export default function App() {
               className="order-2 lg:order-1 lg:col-span-7"
             >
               <p className="font-mono-tabular text-xs tracking-wide text-[#CBD5E1]">
-                First-Year B.E. CSE · BMSIT&amp;M Bengaluru
+                {profile.role}
               </p>
 
               <h1
@@ -367,20 +403,20 @@ export default function App() {
                 style={{ textWrap: 'balance' }}
               >
                 <ScrambleText
-                  text={PROFILE.name}
+                  text={profile.name}
                   className="text-[#EF4444]"
                   onTriggerSound={() => soundEnabled && audioRef.current?.playKeyTick()}
                 />
-                <span className="block text-[#F1F5F9] mt-1">{PROFILE.headline}</span>
+                <span className="block text-[#F1F5F9] mt-1">{profile.headline}</span>
               </h1>
 
               <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[#CBD5E1] max-w-xl">
-                {PROFILE.shortBio}
+                {profile.shortBio}
               </p>
 
               <div className="mt-4 flex items-center gap-2 text-xs font-mono-tabular text-[#94A3B8]">
                 <MapPin className="w-3.5 h-3.5 text-[#EF4444]" />
-                <span>{PROFILE.location}</span>
+                <span>{profile.location}</span>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
@@ -426,7 +462,7 @@ export default function App() {
               {/* Direct Social Links */}
               <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-mono-tabular text-[#94A3B8]">
                 <a
-                  href={PROFILE.githubUrl}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 py-1 hover:text-white transition-colors"
@@ -436,7 +472,7 @@ export default function App() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href={PROFILE.linkedinUrl}
+                  href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 py-1 hover:text-white transition-colors"
@@ -446,7 +482,7 @@ export default function App() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href={PROFILE.instagramUrl}
+                  href={profile.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 py-1 hover:text-white transition-colors"
@@ -456,11 +492,11 @@ export default function App() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href={`mailto:${PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="inline-flex items-center gap-1.5 py-1 hover:text-white transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#EF4444]" />
-                  <span>{PROFILE.email}</span>
+                  <span>{profile.email}</span>
                 </a>
               </div>
             </motion.div>
@@ -518,16 +554,20 @@ export default function App() {
           </div>
 
           <BentoShowcase
+            profile={profile}
+            latestFeed={latestFeed}
+            projectCount={projects.length}
             onOpenShell={() => setTerminalOpen(true)}
             onSoundClick={() => soundEnabled && audioRef.current?.playClickTick()}
             onSoundHover={() => soundEnabled && audioRef.current?.playHoverTick()}
           />
         </section>
 
-        {/* 02 · FEATURED PROJECTS — SPLIT INDEX + STICKY LIVE STAGE */}
+        {/* 02 · FEATURED PROJECTS — SWIPEABLE CAROUSEL + LIVE STAGE */}
         <section id="projects" className="py-16 sm:py-20 border-t border-white/15 scroll-mt-20">
           <ProjectsShowcase
             projects={filteredProjects}
+            counts={projectCounts}
             filter={projectFilter}
             onFilterChange={setProjectFilter}
             onOpenModal={handleInspectProject}
@@ -546,7 +586,7 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {SKILL_GROUPS.map((group) => (
+            {skillGroups.map((group) => (
               <SpotlightCard
                 key={group.index}
                 className="p-6 sm:p-7"
@@ -587,8 +627,8 @@ export default function App() {
                 Hackathons &amp; Technical Challenges
               </h3>
               <div className="border border-white/15 bg-[#06090F]/94 divide-y divide-white/15">
-                {EXPERIENCE_AND_HACKATHONS.map((item) => (
-                  <div key={item.title} className="p-5 sm:p-6">
+                {experienceAndHackathons.map((item) => (
+                  <div key={item.id || item.title} className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
                       <span className="text-[#EF4444] font-medium">{item.period}</span>
                       <span className="text-[#94A3B8]">{item.location}</span>
@@ -612,8 +652,8 @@ export default function App() {
                 Academic Education
               </h3>
               <div className="border border-white/15 bg-[#06090F]/94 divide-y divide-white/15">
-                {EDUCATION.map((item) => (
-                  <div key={item.period + item.title} className="p-5 sm:p-6">
+                {education.map((item) => (
+                  <div key={item.id || item.period + item.title} className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
                       <span className="text-[#EF4444] font-medium">{item.period}</span>
                       <span className="text-[#94A3B8]">{item.location}</span>
@@ -654,7 +694,7 @@ export default function App() {
                   <Magnetic>
                     <PlatinumButton
                       label="Email Bibek"
-                      href={`mailto:${PROFILE.email}`}
+                      href={`mailto:${profile.email}`}
                       onClick={() => {
                         if (soundEnabled) audioRef.current?.playCtaSwell();
                       }}
@@ -679,10 +719,10 @@ export default function App() {
                   <div className="flex items-center gap-3 min-w-0">
                     <Mail className="w-4 h-4 text-[#EF4444] shrink-0" />
                     <a
-                      href={`mailto:${PROFILE.email}`}
+                      href={`mailto:${profile.email}`}
                       className="font-mono-tabular text-xs sm:text-sm text-[#F1F5F9] hover:underline truncate"
                     >
-                      {PROFILE.email}
+                      {profile.email}
                     </a>
                   </div>
                   <button
@@ -705,7 +745,7 @@ export default function App() {
                 </div>
 
                 <a
-                  href={PROFILE.githubUrl}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
@@ -718,7 +758,7 @@ export default function App() {
                 </a>
 
                 <a
-                  href={PROFILE.linkedinUrl}
+                  href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
@@ -731,7 +771,7 @@ export default function App() {
                 </a>
 
                 <a
-                  href={PROFILE.instagramUrl}
+                  href={profile.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-colors"
@@ -748,16 +788,29 @@ export default function App() {
 
           <footer className="mt-10 pb-16 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
             <span>
-              © 2026 <span className="text-[#EF4444]">Bibek Harijan</span> · BMSIT&amp;M Bengaluru
+              © 2026 <span className="text-[#EF4444]">{profile.name}</span> · BMSIT&amp;M Bengaluru
             </span>
-            <button
-              type="button"
-              onClick={() => scrollToSection('home')}
-              className="inline-flex items-center gap-1.5 min-h-[36px] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
-            >
-              <ArrowUp className="w-3.5 h-3.5 text-[#EF4444]" />
-              <span>Back to Top</span>
-            </button>
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) audioRef.current?.playClickTick();
+                  setAdminOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[36px] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+              >
+                <Lock className="w-3 h-3 text-[#EF4444]" />
+                <span>Admin</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('home')}
+                className="inline-flex items-center gap-1.5 min-h-[36px] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+              >
+                <ArrowUp className="w-3.5 h-3.5 text-[#EF4444]" />
+                <span>Back to Top</span>
+              </button>
+            </div>
           </footer>
         </section>
       </main>
@@ -794,20 +847,34 @@ export default function App() {
       <CommandTerminal
         open={terminalOpen}
         soundEnabled={soundEnabled}
+        portfolio={portfolio}
         onClose={() => setTerminalOpen(false)}
         onRunProject={(project) => handleInspectProject(project, true)}
+        onOpenAdmin={() => setAdminOpen(true)}
         onToggleSound={() => void handleToggleSound()}
         onKeySound={() => soundEnabled && audioRef.current?.playKeyTick()}
       />
 
       {/* Overall Summary Modal */}
-      <SummaryModal open={summaryOpen} onClose={() => setSummaryOpen(false)} />
+      <SummaryModal
+        open={summaryOpen}
+        portfolio={portfolio}
+        onClose={() => setSummaryOpen(false)}
+      />
 
       {/* Project Inspection & Interactive Visual Modal */}
       <ProjectModal
         project={selectedProject}
         initialMode={modalMode}
         onClose={() => setSelectedProject(null)}
+      />
+
+      {/* Server-Protected Admin Console */}
+      <AdminModal
+        open={adminOpen}
+        portfolio={portfolio}
+        onPortfolioUpdated={(next) => setPortfolio(next)}
+        onClose={() => setAdminOpen(false)}
       />
     </div>
   );
