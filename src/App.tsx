@@ -80,7 +80,9 @@ export default function App() {
   const [modalMode, setModalMode] = React.useState<'visual' | 'overview'>('visual');
   const [summaryOpen, setSummaryOpen] = React.useState<boolean>(false);
   const [terminalOpen, setTerminalOpen] = React.useState<boolean>(false);
-  const [adminOpen, setAdminOpen] = React.useState<boolean>(false);
+  const [adminOpen, setAdminOpen] = React.useState<boolean>(() =>
+    typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/admin',
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = React.useState<boolean>(false);
@@ -177,6 +179,51 @@ export default function App() {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  // Sync /admin URL path smoothly
+  const openAdminPanel = React.useCallback(() => {
+    setAdminOpen(true);
+    try {
+      if (window.location.pathname.replace(/\/+$/, '') !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      }
+    } catch {
+      // Ignore history restriction in embedded frames
+    }
+  }, []);
+
+  const closeAdminPanel = React.useCallback(() => {
+    setAdminOpen(false);
+    try {
+      if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+        window.history.pushState(null, '', '/');
+      }
+    } catch {
+      // Ignore history restriction in embedded frames
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const onPopState = () => {
+      const isAtAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin';
+      setAdminOpen(isAtAdmin);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Play tactile click sound across all interactive controls when Sound is ON
+  React.useEffect(() => {
+    if (!soundEnabled) return;
+    const onGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const interactive = target?.closest('button, a');
+      if (!interactive || interactive.hasAttribute('data-sound-toggle')) return;
+      audioRef.current?.playClickTick();
+    };
+    document.addEventListener('click', onGlobalClick, true);
+    return () => document.removeEventListener('click', onGlobalClick, true);
+  }, [soundEnabled]);
 
   const handleToggleSound = async () => {
     const audio = audioRef.current;
@@ -795,7 +842,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   if (soundEnabled) audioRef.current?.playClickTick();
-                  setAdminOpen(true);
+                  openAdminPanel();
                 }}
                 className="inline-flex items-center gap-1.5 min-h-[36px] text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
               >
@@ -818,6 +865,7 @@ export default function App() {
       {/* Borderless, Frameless Fixed Bottom-Left "Sound On / Sound Off" Control */}
       <button
         type="button"
+        data-sound-toggle="true"
         onClick={() => void handleToggleSound()}
         aria-pressed={soundEnabled}
         aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
@@ -850,7 +898,7 @@ export default function App() {
         portfolio={portfolio}
         onClose={() => setTerminalOpen(false)}
         onRunProject={(project) => handleInspectProject(project, true)}
-        onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAdmin={openAdminPanel}
         onToggleSound={() => void handleToggleSound()}
         onKeySound={() => soundEnabled && audioRef.current?.playKeyTick()}
       />
@@ -874,7 +922,7 @@ export default function App() {
         open={adminOpen}
         portfolio={portfolio}
         onPortfolioUpdated={(next) => setPortfolio(next)}
-        onClose={() => setAdminOpen(false)}
+        onClose={closeAdminPanel}
       />
     </div>
   );

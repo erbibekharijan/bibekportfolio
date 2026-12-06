@@ -13,10 +13,25 @@ import {
 
 const GITHUB_OWNER = 'erbibekharijan';
 const ROOT_DIR = process.cwd();
-const DATA_DIR = path.resolve(ROOT_DIR, 'data');
-const STATE_FILE = path.resolve(DATA_DIR, 'portfolio-state.json');
-const AUTH_FILE = path.resolve(DATA_DIR, 'admin-auth.json');
+const BUNDLED_DATA_DIR = path.resolve(ROOT_DIR, 'data');
+const TMP_DATA_DIR = '/tmp/bibek-portfolio-data';
 const GENERATED_DIR = path.resolve(ROOT_DIR, 'public', 'generated');
+
+function resolveWritableDataDir(): string {
+  try {
+    fs.mkdirSync(BUNDLED_DATA_DIR, { recursive: true });
+    fs.accessSync(BUNDLED_DATA_DIR, fs.constants.W_OK);
+    return BUNDLED_DATA_DIR;
+  } catch {
+    fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
+    return TMP_DATA_DIR;
+  }
+}
+
+const DATA_DIR = resolveWritableDataDir();
+const STATE_FILE = path.resolve(DATA_DIR, 'portfolio-state.json');
+const BUNDLED_STATE_FILE = path.resolve(BUNDLED_DATA_DIR, 'portfolio-state.json');
+const AUTH_FILE = path.resolve(DATA_DIR, 'admin-auth.json');
 
 // Ephemeral in-memory fallback for signing session tokens when SESSION_SECRET env is unset
 const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
@@ -51,7 +66,11 @@ function ensureSafePath(baseDir: string, targetPath: string): string {
 
 function ensureDirs(): void {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(GENERATED_DIR, { recursive: true });
+  try {
+    fs.mkdirSync(GENERATED_DIR, { recursive: true });
+  } catch {
+    // Ignore when running on read-only serverless FS
+  }
 }
 
 function cloneDefaultState(): PortfolioState {
@@ -243,14 +262,24 @@ function normalizeIndices(state: PortfolioState): PortfolioState {
 export function loadPortfolioState(): PortfolioState {
   ensureDirs();
   const safePath = ensureSafePath(DATA_DIR, STATE_FILE);
-  if (!fs.existsSync(safePath)) {
+  const sourcePath = fs.existsSync(safePath)
+    ? safePath
+    : fs.existsSync(BUNDLED_STATE_FILE)
+      ? BUNDLED_STATE_FILE
+      : null;
+
+  if (!sourcePath) {
     const seeded = normalizeIndices(cloneDefaultState());
-    fs.writeFileSync(safePath, JSON.stringify(seeded, null, 2), 'utf8');
+    try {
+      fs.writeFileSync(safePath, JSON.stringify(seeded, null, 2), 'utf8');
+    } catch {
+      // Ignore write errors in read-only edge runtimes
+    }
     return seeded;
   }
 
   try {
-    const raw = fs.readFileSync(safePath, 'utf8');
+    const raw = fs.readFileSync(sourcePath, 'utf8');
     const parsed = JSON.parse(raw) as Partial<PortfolioState>;
     const fallback = cloneDefaultState();
     return {
@@ -795,8 +824,13 @@ export async function syncGitHubRepositories(): Promise<{
     const svgXml = generateThemedSvg(project.title, project.category, project.stack, motif);
 
     ensureDirs();
-    const safeSvgPath = ensureSafePath(GENERATED_DIR, path.join(GENERATED_DIR, `${project.id}.svg`));
-    fs.writeFileSync(safeSvgPath, svgXml, 'utf8');
+    try {
+      const safeSvgPath = ensureSafePath(GENERATED_DIR, path.join(GENERATED_DIR, `${project.id}.svg`));
+      fs.writeFileSync(safeSvgPath, svgXml, 'utf8');
+    } catch {
+      // On read-only serverless filesystems (e.g. Vercel), embed inline SVG URI so image renders cleanly right away
+      project.image = `data:image/svg+xml;base64,${Buffer.from(svgXml, 'utf8').toString('base64')}`;
+    }
     await commitFileToGitHub(
       `public/generated/${project.id}.svg`,
       svgXml,
